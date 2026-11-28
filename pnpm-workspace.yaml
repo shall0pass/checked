@@ -4,7 +4,6 @@ packages:
 allowBuilds:
   cbor-extract: false
   esbuild: false
-  gifsicle: true
   pnpm: true
   sharp: false
   workerd: false
@@ -16,3 +15,5 @@ minimumReleaseAgeExclude:
   - vite@8.4.0
 overrides:
   '@types/node': 26.6.11
+  'glob@10': 14.0.6
+  'glob@11': 14.0.6
