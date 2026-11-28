@@ -5,6 +5,11 @@ import {
   type Notebook,
   type Lists
 } from '$src/lib/core/types'
+import {
+  addItemToActiveList,
+  rememberItemQuantityUnit,
+  resetCartItemQuantity
+} from './quantity'
 import { nanoid } from 'nanoid'
 
 declare const __DEMO__: boolean
@@ -24,6 +29,8 @@ export function deleteItem(doc: Notebook, itemId: string) {
     if (String(doc.globalOrder[i]) === itemId) { globalIdx = i; break }
   }
   if (globalIdx === -1) return
+  const item = doc.items[itemId]
+  if (item) rememberItemQuantityUnit(doc, item)
   doc.globalOrder.splice(globalIdx, 1)
   delete doc.items[itemId]
 }
@@ -54,6 +61,7 @@ export function deleteFromCart(doc: Notebook, itemId: string) {
   } else {
     doc.items[itemId].inCart = false
     doc.items[itemId].purchased = false
+    resetCartItemQuantity(doc.items[itemId])
   }
 }
 
@@ -62,7 +70,13 @@ export function togglePurchased(doc: Notebook, itemId: string) {
 }
 
 export function toggleInCart(doc: Notebook, id: string) {
-  doc.items[id].inCart = !doc.items[id].inCart
+  const item = doc.items[id]
+  if (item.inCart) {
+    item.inCart = false
+    resetCartItemQuantity(item)
+  } else {
+    addItemToActiveList(item)
+  }
 }
 
 export function updateItemText(doc: Notebook, id: string, text: string) {

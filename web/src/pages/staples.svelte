@@ -44,7 +44,8 @@
         text: item.text,
         purchased: false,
         inCart: item.inCart,
-        specialId: targetListId
+        specialId: targetListId,
+        ...(item.quantityUnit ? { quantityUnit: item.quantityUnit } : {})
       });
       deleteItem(doc, id);
     });

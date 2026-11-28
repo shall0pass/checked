@@ -12,6 +12,7 @@ export type Notebook = {
   items: Record<string, Item>
   globalOrder: string[]
   specials: Lists
+  quantityUnitPreferences?: Record<string, QuantityUnit>
 }
 
 export type Lists = {
@@ -27,7 +28,24 @@ export type BaseItem = {
   text: string
   inCart: boolean
   purchased: boolean
+  quantity?: number
+  quantityUnit?: QuantityUnit
 }
+
+export type QuantityUnit =
+  | 'each'
+  | 'box'
+  | 'bag'
+  | 'bottle'
+  | 'can'
+  | 'pack'
+  | 'gallon'
+  | 'fluid-ounce'
+  | 'ounce'
+  | 'pound'
+  | 'kilogram'
+  | 'liter'
+  | 'milliliter'
 
 export type Staple = BaseItem & {
   kind: 'staple'

@@ -23,6 +23,10 @@
   import { type AutomergeDocumentStore } from '@automerge/automerge-repo-svelte-store'
   import type { Notebook } from '$src/lib/core/types.js'
   import { toast } from 'svelte-sonner'
+  import {
+    isQuantityUnit,
+    normalizeItemName
+  } from '$src/lib/core/quantity'
 
   type SavePickerWindow = Window & {
     showSaveFilePicker?: (options?: {
@@ -100,7 +104,13 @@
         .map(id => ({
           text: notebookData.items[id].text,
           inCart: notebookData.items[id].inCart,
-          purchased: notebookData.items[id].purchased
+          purchased: notebookData.items[id].purchased,
+          ...(notebookData.items[id].quantityUnit
+            ? { quantityUnit: notebookData.items[id].quantityUnit }
+            : {}),
+          ...(notebookData.items[id].inCart && notebookData.items[id].quantity
+            ? { quantity: notebookData.items[id].quantity }
+            : {})
         }))
 
       const lists = notebookData.specials.order.map(listId => {
@@ -110,7 +120,13 @@
           .map(id => ({
             text: notebookData.items[id].text,
             inCart: notebookData.items[id].inCart,
-            purchased: notebookData.items[id].purchased
+            purchased: notebookData.items[id].purchased,
+            ...(notebookData.items[id].quantityUnit
+              ? { quantityUnit: notebookData.items[id].quantityUnit }
+              : {}),
+            ...(notebookData.items[id].inCart && notebookData.items[id].quantity
+              ? { quantity: notebookData.items[id].quantity }
+              : {})
           }))
 
         return {
@@ -121,7 +137,8 @@
 
       const payload = {
         staples,
-        lists
+        lists,
+        quantityUnitPreferences: notebookData.quantityUnitPreferences
       }
 
       const fileName = 'checked-notebook.json'
@@ -184,6 +201,7 @@
         staples?: unknown
         lists?: unknown
         specialLists?: unknown
+        quantityUnitPreferences?: unknown
       }
 
       if (!Array.isArray(parsed.staples)) {
@@ -200,6 +218,20 @@
       let importedListsCount = 0
 
       notebook.change(doc => {
+        if (
+          parsed.quantityUnitPreferences &&
+          typeof parsed.quantityUnitPreferences === 'object' &&
+          !Array.isArray(parsed.quantityUnitPreferences)
+        ) {
+          doc.quantityUnitPreferences ??= {}
+          for (const [name, unit] of Object.entries(parsed.quantityUnitPreferences)) {
+            const normalizedName = normalizeItemName(name)
+            if (normalizedName && isQuantityUnit(unit)) {
+              doc.quantityUnitPreferences[normalizedName] = unit
+            }
+          }
+        }
+
         for (const rawStaple of parsed.staples as Array<Record<string, unknown>>) {
           if (!rawStaple || typeof rawStaple.text !== 'string') continue
 
@@ -208,7 +240,17 @@
             text: rawStaple.text,
             inCart: Boolean(rawStaple.inCart),
             purchased: Boolean(rawStaple.purchased),
-            kind: 'staple'
+            kind: 'staple',
+            ...(isQuantityUnit(rawStaple.quantityUnit)
+              ? { quantityUnit: rawStaple.quantityUnit }
+              : {}),
+            ...(Boolean(rawStaple.inCart) &&
+            typeof rawStaple.quantity === 'number' &&
+            Number.isFinite(rawStaple.quantity) &&
+            rawStaple.quantity > 0 &&
+            rawStaple.quantity !== 1
+              ? { quantity: rawStaple.quantity }
+              : {})
           }
           doc.globalOrder.push(id)
           importedStaplesCount += 1
@@ -237,7 +279,17 @@
               inCart: Boolean(rawItem.inCart),
               purchased: Boolean(rawItem.purchased),
               kind: 'inList',
-              specialId: listId
+              specialId: listId,
+              ...(isQuantityUnit(rawItem.quantityUnit)
+                ? { quantityUnit: rawItem.quantityUnit }
+                : {}),
+              ...(Boolean(rawItem.inCart) &&
+              typeof rawItem.quantity === 'number' &&
+              Number.isFinite(rawItem.quantity) &&
+              rawItem.quantity > 0 &&
+              rawItem.quantity !== 1
+                ? { quantity: rawItem.quantity }
+                : {})
             }
             doc.globalOrder.push(id)
             importedListItemsCount += 1

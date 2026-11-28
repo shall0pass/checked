@@ -27,6 +27,12 @@ import {
   handleDnd,
   updateItemText
 } from '$src/lib/core'
+import {
+  addItemToActiveList,
+  getRememberedQuantityUnit,
+  setCartItemQuantity,
+  setCartItemQuantityUnit
+} from '$src/lib/core/quantity'
 
 // The pencil icon will open the move drawer for rare items
 const editItem = openMoveDrawer;
@@ -120,7 +126,8 @@ let moveTargets = $derived(() => {
           kind: 'staple',
           text: item.text,
           purchased: false,
-          inCart: true
+          inCart: true,
+          ...(item.quantityUnit ? { quantityUnit: item.quantityUnit } : {})
         });
       } else {
         // Move to list
@@ -129,7 +136,8 @@ let moveTargets = $derived(() => {
           text: item.text,
           purchased: false,
           inCart: true,
-          specialId: targetListId
+          specialId: targetListId,
+          ...(item.quantityUnit ? { quantityUnit: item.quantityUnit } : {})
         });
       }
       deleteItem(doc, id);
@@ -203,6 +211,8 @@ let moveTargets = $derived(() => {
   const options: Sortable.SortableOptions = {
     animation: 150,
     swapThreshold: 0.5,
+    filter: '.quantity-edit-target',
+    preventOnFilter: false,
     ghostClass: 'ghost',
     onEnd: handleSort,
     forceFallback: true,
@@ -234,15 +244,18 @@ let moveTargets = $derived(() => {
 
   function addItem(text: string, sourceItemId?: string) {
     root?.change(doc => {
-      if (sourceItemId && doc.items[sourceItemId]) {
-        doc.items[sourceItemId].inCart = true
+      const sourceItem = sourceItemId ? doc.items[sourceItemId] : undefined
+      if (sourceItem) {
+        addItemToActiveList(sourceItem)
         return
       }
+      const quantityUnit = getRememberedQuantityUnit(doc, text)
       createItem(doc, {
         text: text,
         kind: 'rare',
         inCart: true,
-        purchased: false
+        purchased: false,
+        ...(quantityUnit === 'each' ? {} : { quantityUnit })
       })
     })
   }
@@ -287,6 +300,10 @@ function clearCompletedCartItems() {
                 item={$root?.items[id]}
                 togglePurchased={() =>
                   root?.change(doc => togglePurchased(doc, id))}
+                updateQuantity={(quantity) =>
+                  root?.change(doc => setCartItemQuantity(doc, id, quantity))}
+                updateQuantityUnit={(unit) =>
+                  root?.change(doc => setCartItemQuantityUnit(doc, id, unit))}
                 deleteCartItem={() =>
                   root?.change(doc => deleteFromCart(doc, id))}
                 onEdit={openMoveDrawer}
@@ -318,6 +335,10 @@ function clearCompletedCartItems() {
               item={$root?.items[id]}
               togglePurchased={() =>
                 root?.change(doc => togglePurchased(doc, id))}
+              updateQuantity={(quantity) =>
+                root?.change(doc => setCartItemQuantity(doc, id, quantity))}
+              updateQuantityUnit={(unit) =>
+                root?.change(doc => setCartItemQuantityUnit(doc, id, unit))}
               deleteCartItem={() =>
                 root?.change(doc => deleteFromCart(doc, id))}
             />

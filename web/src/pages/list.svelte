@@ -85,7 +85,8 @@
           kind: 'staple',
           text: item.text,
           purchased: false,
-          inCart: item.inCart
+          inCart: item.inCart,
+          ...(item.quantityUnit ? { quantityUnit: item.quantityUnit } : {})
         })
       } else {
         createItem(doc, {
@@ -93,7 +94,8 @@
           text: item.text,
           purchased: false,
           inCart: false,
-          specialId: targetListId
+          specialId: targetListId,
+          ...(item.quantityUnit ? { quantityUnit: item.quantityUnit } : {})
         })
       }
       deleteItem(doc, id)

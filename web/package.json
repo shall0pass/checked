@@ -12,6 +12,7 @@
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "node --experimental-strip-types --test src/lib/core/quantity.test.mjs",
     "check": "svelte-check --tsgo --tsconfig ./tsconfig.json && tsc -p tsconfig.node.json",
     "deploy": "npm run build && wrangler deploy"
   },
