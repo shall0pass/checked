@@ -19,7 +19,7 @@
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.70.2",
     "@internationalized/date": "^3.12.4",
-    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@tsconfig/svelte": "^5.0.9",
     "@types/node": "26.6.11",
